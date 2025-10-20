@@ -1,0 +1,30 @@
+pipeline:
+  name: "climate_change_impact_predictor"
+  version: "1.0.0"
+  description: "ML pipeline for predicting crop yield impact from climate data"
+
+steps:
+  data_loading: true
+  feature_engineering: true
+  model_training: true
+  model_evaluation: true
+  model_export: true
+
+data_sources:
+  weather:
+    path: "data/raw/weather_data/"
+    format: "csv"
+    required: true
+  soil:
+    path: "data/raw/soil_data/"
+    format: "csv"
+    required: true
+  crop_yield:
+    path: "data/raw/crop_yield_data/"
+    format: "csv"
+    required: true
+
+output:
+  models_dir: "models/trained_models/"
+  results_dir: "models/model_performance/"
+  logs_dir: "logs/"

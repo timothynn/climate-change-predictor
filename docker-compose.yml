@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  ml-training:
+    build: .
+    container_name: climate-ml-training
+    volumes:
+      - ./src:/app/src
+      - ./notebooks:/app/notebooks
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./config:/app/config
+      - ./results:/app/results
+    environment:
+      - PYTHONPATH=/app/src
+      - PYTHONUNBUFFERED=1
+      - TF_CPP_MIN_LOG_LEVEL=2
+    working_dir: /app
+    command: >
+      bash -c "python scripts/run_pipeline.py --config config/pipeline_config.yaml"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  jupyter:
+    build: .
+    container_name: climate-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./src:/app/src
+      - ./notebooks:/app/notebooks
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./config:/app/config
+    environment:
+      - PYTHONPATH=/app/src
+      - JUPYTER_TOKEN=climate2024
+    working_dir: /app/notebooks
+    command: >
+      jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+      --NotebookApp.token=climate2024 --NotebookApp.password=''
+
+  mlflow:
+    build: .
+    container_name: climate-mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./models:/app/models
+      - ./mlruns:/app/mlruns
+    environment:
+      - MLFLOW_TRACKING_URI=file:/app/mlruns
+    working_dir: /app
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri /app/mlruns
+
+  tensorboard:
+    build: .
+    container_name: climate-tensorboard
+    ports:
+      - "6006:6006"
+    volumes:
+      - ./models:/app/models
+      - ./logs:/app/logs
+    working_dir: /app
+    command: >
+      tensorboard --logdir /app/logs --host 0.0.0.0 --port 6006
+
+volumes:
+  data_volume:
+  models_volume:

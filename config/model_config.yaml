@@ -1,0 +1,55 @@
+data:
+  target_column: "crop_yield"
+  feature_columns:
+    - "temperature_avg"
+    - "precipitation"
+    - "soil_moisture"
+    - "humidity"
+    - "co2_concentration"
+    - "solar_radiation"
+    - "wind_speed"
+  categorical_columns:
+    - "crop_type"
+    - "soil_type"
+    - "region"
+
+preprocessing:
+  numerical_scaler: "standard"  # standard, minmax, robust
+  categorical_encoder: "onehot"  # onehot, label, target
+  handle_missing: "impute"  # impute, drop
+  feature_selection: true
+  n_features: 20
+
+models:
+  neural_network:
+    hidden_layers: [64, 32, 16]
+    activation: "relu"
+    output_activation: "linear"
+    loss: "mse"
+    optimizer: "adam"
+    learning_rate: 0.001
+    epochs: 100
+    batch_size: 32
+    early_stopping: true
+    patience: 10
+
+  random_forest:
+    n_estimators: 100
+    max_depth: 15
+    min_samples_split: 2
+    min_samples_leaf: 1
+
+  gradient_boosting:
+    n_estimators: 100
+    learning_rate: 0.1
+    max_depth: 6
+
+evaluation:
+  cv_folds: 5
+  test_size: 0.2
+  random_state: 42
+  metrics:
+    - "mse"
+    - "mae"
+    - "r2"
+    - "rmse"

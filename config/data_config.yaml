@@ -1,0 +1,41 @@
+data_sources:
+  weather_data:
+    url: "https://api.example.com/weather"
+    format: "csv"
+    columns:
+      - "date"
+      - "temperature"
+      - "precipitation"
+      - "humidity"
+      - "wind_speed"
+
+  soil_data:
+    url: "https://api.example.com/soil"
+    format: "csv"
+    columns:
+      - "location"
+      - "soil_type"
+      - "ph_level"
+      - "nitrogen_content"
+      - "organic_matter"
+
+  crop_yield_data:
+    url: "https://api.example.com/crop-yield"
+    format: "csv"
+    columns:
+      - "year"
+      - "crop_type"
+      - "yield_kg_hectare"
+      - "region"
+
+feature_engineering:
+  temporal_features:
+    - "month"
+    - "season"
+    - "year"
+  rolling_features:
+    window_sizes: [7, 30, 90]
+    columns: ["temperature", "precipitation"]
+  interaction_features:
+    - "temperature_precipitation"
+    - "humidity_wind_speed"
